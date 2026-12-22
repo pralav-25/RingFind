@@ -1,5 +1,6 @@
 import XCTest
 import UIKit
+import UniformTypeIdentifiers
 @testable import RingFind
 
 final class SelectionTests: XCTestCase {
@@ -85,6 +86,106 @@ final class SelectionTests: XCTestCase {
                           CGRect(x: 0.5, y: 0, width: -0.1, height: 0.3)] {
             XCTAssertNil(croppedSelection(from: source, in: badRegion))
         }
+    }
+}
+
+final class SharedImageTests: XCTestCase {
+    @MainActor
+    private func sample(width: CGFloat = 31) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let size = CGSize(width: width, height: 17)
+        return UIGraphicsImageRenderer(size: size, format: format).image { context in
+            UIColor.systemTeal.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+        }
+    }
+
+    private func item(_ attachments: NSItemProvider...) -> NSExtensionItem {
+        let value = NSExtensionItem()
+        value.attachments = attachments
+        return value
+    }
+
+    private func pngProvider(_ data: Data) -> NSItemProvider {
+        let provider = NSItemProvider()
+        provider.registerDataRepresentation(forTypeIdentifier: UTType.png.identifier,
+                                            visibility: .all) { complete in
+            complete(data, nil)
+            return nil
+        }
+        return provider
+    }
+
+    @MainActor
+    private func assertRejected(_ items: [NSExtensionItem],
+                                file: StaticString = #filePath, line: UInt = #line) async {
+        do {
+            _ = try await ImageLoader.loadSharedImage(from: items)
+            XCTFail("Expected the receiver to reject this input", file: file, line: line)
+        } catch is CancellationError {
+            XCTFail("Unexpected cancellation", file: file, line: line)
+        } catch {
+            // Decoding and provider errors may differ across OS versions.
+        }
+    }
+
+    @MainActor
+    func testRejectsEmptyShareAndEmptyItem() async {
+        await assertRejected([])
+        await assertRejected([item()])
+    }
+
+    @MainActor
+    func testImageWithExtraTextAttachment() async throws {
+        let text = NSItemProvider(object: "Caption" as NSString)
+        let image = NSItemProvider(object: sample())
+        let received = try await ImageLoader.loadSharedImage(from: [item(text, image)])
+        XCTAssertEqual(received.cgImage?.width, 31)
+        XCTAssertEqual(received.cgImage?.height, 17)
+    }
+
+    @MainActor
+    func testReadsPNGDataAfterIrrelevantItems() async throws {
+        let data = try XCTUnwrap(sample(width: 23).pngData())
+        let text = NSItemProvider(object: "Caption" as NSString)
+        let received = try await ImageLoader.loadSharedImage(from: [
+            item(), item(text), item(pngProvider(data))
+        ])
+        XCTAssertEqual(received.cgImage?.width, 23)
+        XCTAssertEqual(received.cgImage?.height, 17)
+    }
+
+    @MainActor
+    func testReadsFileRepresentation() async throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString).appendingPathExtension("png")
+        let bytes = try XCTUnwrap(sample(width: 43).pngData())
+        try bytes.write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let source = NSItemProvider()
+        source.registerFileRepresentation(forTypeIdentifier: UTType.png.identifier,
+                                          fileOptions: [], visibility: .all) { complete in
+            complete(url, false, nil)
+            return nil
+        }
+        let received = try await ImageLoader.loadSharedImage(from: [item(source)])
+        XCTAssertEqual(received.cgImage?.width, 43)
+        XCTAssertEqual(received.cgImage?.height, 17)
+    }
+
+    @MainActor
+    func testRejectsMultipleImagesWithinOrAcrossItems() async throws {
+        let first = pngProvider(try XCTUnwrap(sample(width: 19).pngData()))
+        let second = pngProvider(try XCTUnwrap(sample(width: 29).pngData()))
+        await assertRejected([item(first, second)])
+        await assertRejected([item(first), item(second)])
+    }
+
+    @MainActor
+    func testRejectsUnsupportedTextAndCorruptPNG() async {
+        await assertRejected([item(NSItemProvider(object: "Caption" as NSString))])
+        await assertRejected([item(pngProvider(Data([0x89, 0x50, 0x4E, 0x47])))])
     }
 }
 
