@@ -6,6 +6,15 @@
 
 The project targets iOS 17 or later. Use the Action button on iPhone 15 Pro, 15 Pro Max and supported newer phones. An iPhone 14 Pro, 15 or 15 Plus can use Back Tap.
 
+## Quick iPhone test without Xcode
+
+The optional [RingFind Lens shortcut](Standalone/RingFind%20Lens.shortcut) works independently of both RingFind extensions. It hands a full screenshot to the Google app. This checks the Action button, screenshot and Lens search. It opens Google and cannot test the in-place overlay, swipe dismissal or Direct’s consent gate.
+
+1. Install the [Google app](https://apps.apple.com/app/id284815942). Transfer the downloaded shortcut to your iPhone with AirDrop or Files, open it and tap **Add Shortcut**.
+2. Verify the shortcut contains only **Take Screenshot** followed by **Search Image with Lens**, with Screenshot as its input. If your version of the Google app does not offer this action, check for an update.
+3. In **Settings → Action Button**, choose **Shortcut → RingFind Lens**. This changes any previous assignment. Test with a harmless screen and review any iOS permissions. The entire screen can be sent to Google, including notifications. The shortcut contains no save-to-Photos step.
+4. To stop using it, change the button assignment or remove the shortcut in Shortcuts.
+
 ## Test files
 
 - [iPhone release package](TestBuilds/RingFind-1.0-unsigned.ipa) · arm64, iOS 17+, build 1. This IPA needs Apple signing. The recommended install path is to build from the included Xcode project using the instructions below. If using a local signing tool, keep both extensions and reselect RingFind in Shortcuts if it changes the app ID. Verify the download with `cd TestBuilds && shasum -a 256 -c SHA256SUMS`.
