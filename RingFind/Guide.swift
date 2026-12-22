@@ -2,73 +2,98 @@ import SwiftUI
 
 struct Guide: View {
     @Environment(\.dismiss) private var dismiss
-
     @State private var direct = true
+    private var name: String { direct ? "RingFind Direct" : "RingFind" }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    Picker("Search mode", selection: $direct) {
+                        Text("Direct").tag(true)
+                        Text("Manual").tag(false)
+                    }.pickerStyle(.segmented)
+                    VStack(alignment: .leading, spacing: 7) {
+                        Label(direct ? "Search the screen" : "Choose an area",
+                              systemImage: direct ? "viewfinder" : "hand.draw")
+                            .font(.headline).foregroundStyle(Color.accentColor)
+                        Text(direct
+                             ? "After you approve once, each hold sends the entire screenshot to Google Lens, including visible notifications."
+                             : "Pick RingFind from the share sheet, then circle an item. Lifting your finger sends the framed area to Google Lens.")
+                            .foregroundStyle(.secondary)
+                    }
+                    VStack(alignment: .leading, spacing: 18) {
+                        step(1, "Add the shortcut", "Save to Files, open the saved shortcut and tap Add Shortcut.")
+                        if let url = Bundle.main.url(forResource: name, withExtension: "shortcut") {
+                            ShareLink(item: url) {
+                                Label("Save " + name, systemImage: "square.and.arrow.down")
+                            }.buttonStyle(PillStyle())
+                        }
+                        step(2, "Check the actions", direct
+                             ? "In Shortcuts, check that Take Screenshot feeds into Share with Apps. Select RingFind as the destination."
+                             : "In Shortcuts, check that Take Screenshot feeds into Share.")
+                        step(3, "Assign the button", "Go to Settings → Action Button → Shortcut and choose \(name).")
+                        step(4, "Try it out", direct
+                             ? "Hold the Action button on a nonprivate screen. Review the preview before allowing automatic uploads. Swipe down from the handle to close."
+                             : "Hold the Action button, then choose RingFind in the actions list below the apps.")
+                    }
+                    Divider()
+                    Label("No Action button? Use Settings → Accessibility → Touch → Back Tap and choose \(name).", systemImage: "hand.tap")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 500, alignment: .leading).padding(22)
+            }
+            .navigationTitle("Action button")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button { dismiss() } label: { Image(systemName: "checkmark") }.accessibilityLabel("Done") }
+            }
+        }
+    }
+
+    private func step(_ number: Int, _ title: String, _ detail: String) -> some View {
+        HStack(alignment: .top, spacing: 13) {
+            Text("\(number)").font(.subheadline.bold()).foregroundStyle(Color.accentColor)
+                .frame(width: 30, height: 30).background(Color.accentColor.opacity(0.12), in: Circle())
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.headline)
+                Text(detail).font(.subheadline).foregroundStyle(.secondary)
+            }
+        }.accessibilityElement(children: .combine)
+    }
+}
+
+struct SharingGuide: View {
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 26) {
-                    Text("Search with the Action button").font(.largeTitle.bold()).tracking(-1)
-                    Picker("Search mode", selection: $direct) {
-                        Text("Direct").tag(true)
-                        Text("Manual").tag(false)
-                    }.pickerStyle(.segmented)
-                    if direct {
-                        Text("One hold sends the full screenshot to Google Lens, including any visible messages or notifications. You approve this once on first use.")
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else {
-                        Text("Choose what to send each time. You can share the full image or draw around just one item.")
-                    }
-                    step(1, "Add the shortcut", "Save the file to Files, open it there and tap Add Shortcut. Check the actions in Shortcuts before using it.")
-                    if let url = Bundle.main.url(forResource: direct ? "RingFind Direct" : "RingFind", withExtension: "shortcut") {
-                        ShareLink(item: url) {
-                            Label(direct ? "Save RingFind Direct" : "Save RingFind", systemImage: "square.and.arrow.down")
-                        }.buttonStyle(PillStyle())
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label("Take Screenshot", systemImage: "camera.viewfinder")
-                        Image(systemName: "arrow.down").font(.footnote).foregroundStyle(.secondary)
-                        Label(direct ? "Share with Apps → RingFind" : "Share", systemImage: "square.and.arrow.up")
-                    }
-                    .font(.body.weight(.medium))
-                    .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Ink.panel, in: RoundedRectangle(cornerRadius: 18))
-                    if direct {
-                        Text("Select RingFind in Share with Apps if the destination is empty. If iOS doesn’t offer it, use the Manual shortcut.")
-                            .font(.footnote).foregroundStyle(.secondary)
-                    }
-                    step(2, "Assign the Action button", direct
-                         ? "In Settings → Action Button, choose Shortcut → RingFind Direct."
-                         : "In Settings → Action Button, choose Shortcut → RingFind.")
-                    Text("This changes the current assignment. Without an Action button, try Settings → Accessibility → Touch → Back Tap.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                    if direct {
-                        step(3, "Approve the first search", "Hold the button on a screen with nothing private. Review any iOS prompts. In RingFind Direct, tap Allow and send full image. This also covers pictures shared to RingFind Direct manually.")
-                        step(4, "Hold to search", "Future runs send the screenshot immediately. Use the controls Google provides, then swipe down or tap ×. Google may show a verification page.")
-                        step(5, "Turn it off", "Use the gear on the results sheet to turn off automatic uploads. To stop the shortcut without another search, change your Action button assignment.")
-                    } else {
-                        step(3, "Hold, then tap RingFind", "Choose the RingFind action in the share sheet. Draw around an item to send the framed crop when you lift, or use the full-image button.")
-                        step(4, "Swipe down to finish", "Pull down from the results handle or tap ×. Tap the crop icon to try a different selection.")
-                    }
-                    Button("Done") { dismiss() }.buttonStyle(PillStyle())
-                }.padding(22).frame(maxWidth: 540)
+                    entry("crop", "Photos and manual search",
+                          "When you lift your finger, Google Lens receives the rectangle around your selection, including its corners. Send full image shares the whole picture.")
+                    entry("viewfinder", "RingFind Direct",
+                          "After one approval, Google Lens receives each full screenshot or photo you share with Direct. Avoid sensitive screens and visible notifications.")
+                    entry("gearshape", "Stop automatic uploads",
+                          "In Direct results, open the gear and choose Turn off automatic uploads. You can also unassign the shortcut in Settings → Action Button.")
+                    entry("lock", "On your iPhone",
+                          "RingFind doesn’t save screenshots to Photos or keep a search history. Google processes the images you send.")
+                }
+                .frame(maxWidth: 500, alignment: .leading).padding(22)
             }
-            .background(Ink.background)
-            .navigationTitle("Setup").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("Privacy and sharing")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button { dismiss() } label: { Image(systemName: "checkmark") }.accessibilityLabel("Done") }
             }
-        }.tint(Ink.mint)
+        }
     }
-    private func step(_ number: Int, _ title: String, _ detail: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Text(String(number)).font(.subheadline.bold()).foregroundStyle(Ink.background)
-                .frame(width: 27, height: 27).background(Ink.mint, in: Circle())
-            VStack(alignment: .leading, spacing: 6) {
-                Text(title).font(.headline)
-                Text(detail).font(.body).foregroundStyle(.secondary)
-            }.fixedSize(horizontal: false, vertical: true)
+
+    private func entry(_ icon: String, _ title: String, _ copy: String) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Label(title, systemImage: icon).font(.headline).foregroundStyle(Color.accentColor)
+            Text(copy).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }.accessibilityElement(children: .combine)
     }
 }

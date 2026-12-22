@@ -6,6 +6,10 @@
 
 The project targets iOS 17 or later. Use the Action button on iPhone 15 Pro, 15 Pro Max and supported newer phones. An iPhone 14 Pro, 15 or 15 Plus can use Back Tap.
 
+## Build 3
+
+The home screen follows system appearance. The controls use [Liquid Glass](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views) on iOS 26 and later, with system materials on earlier releases. Tap the info button for sharing details. Direct prepares the image during presentation when available, decodes at the 1,600-pixel upload size and encodes the JPEG off the UI thread. The extension displays loading and results in a single view. Drag the top handle down or tap × to return. The existing shortcut and consent settings still apply.
+
 ## Quick iPhone test without Xcode
 
 The optional [RingFind Lens shortcut](Standalone/RingFind%20Lens.shortcut) works independently of both RingFind extensions. It hands a full screenshot to the Google app. This checks the Action button, screenshot and Lens search. It opens Google and cannot test the in-place overlay, swipe dismissal or Direct’s consent gate.
@@ -17,9 +21,10 @@ The optional [RingFind Lens shortcut](Standalone/RingFind%20Lens.shortcut) works
 
 ## Test files
 
-- [iPhone release package](TestBuilds/RingFind-1.0-unsigned.ipa) · arm64, iOS 17+, build 2. This IPA needs Apple signing. The recommended install path is to build from the included Xcode project using the instructions below. If using a local signing tool, keep both extensions and reselect RingFind in Shortcuts if it changes the app ID. Verify the download with `cd TestBuilds && shasum -a 256 -c SHA256SUMS`.
+- [iPhone release package](TestBuilds/RingFind-1.0-unsigned.ipa) · arm64, iOS 17+, build 3. This IPA needs Apple signing. The recommended install path is to build from the included Xcode project using the instructions below. If using a local signing tool, keep both extensions and reselect RingFind in Shortcuts if it changes the app ID. Verify the download with `cd TestBuilds && shasum -a 256 -c SHA256SUMS`.
 - [Direct shortcut](RingFind%20Direct.shortcut) and [manual shortcut](RingFind.shortcut). Both require the installed RingFind app. Open the files in Shortcuts on the phone after installation.
-- Download the [Direct preview](Previews/RingFind%20Direct%20Preview.html) or [manual preview](Previews/RingFind%20iPhone%20Preview.html) and open it in a browser to test gestures offline. No images leave these previews.
+- [Build 3 screen gallery](Previews/RingFind%20Build%203.html) includes the latest light and dark home screens and the search overlay. Open the downloaded file in a browser to switch views. Screens use simulator data with no live uploads.
+- Download the earlier [Direct preview](Previews/RingFind%20Direct%20Preview.html) or [manual preview](Previews/RingFind%20iPhone%20Preview.html) and open it in a browser to test gestures offline. No images leave these previews.
 
 ## What to expect from Google
 
@@ -37,7 +42,7 @@ Install the app before importing the shortcuts. The two signed shortcut files re
 
 ## Set up RingFind Direct
 
-1. In RingFind, select **Setup → Direct → Save RingFind Direct**. Save the file to Files, then open it and choose **Add Shortcut**. You can also transfer the included **RingFind Direct.shortcut**.
+1. In RingFind, select **Set Up Action Button → Direct → Save RingFind Direct**. Save the file to Files, then open it and choose **Add Shortcut**. You can also transfer the included **RingFind Direct.shortcut**.
 2. Inspect the shortcut in Shortcuts. It should have **Take Screenshot** followed by **Share with Apps** with Screenshot as input and RingFind selected. The supplied template targets the project’s default app identifier. Reselect the installed RingFind if requested. Do not run it with a different destination.
 3. In [Settings → Action Button](https://support.apple.com/guide/shortcuts/run-shortcuts-with-the-action-button-apdfea15680b/ios), choose **Shortcut → RingFind Direct**. Alternatively, assign it in **Settings → Accessibility → Touch → Back Tap**.
 4. With a non-sensitive screen visible, hold the Action button. If iOS requests permission, review its prompts. [Always Allow](https://support.apple.com/guide/shortcuts/apd961a4fc65/ios) remembers a Shortcuts permission where offered. RingFind Direct separately previews the first image and asks for approval. **Allow and send full image** enables future uploads and starts this search. **Cancel** leaves uploads off.
@@ -49,11 +54,11 @@ Install the app before importing the shortcuts. The two signed shortcut files re
 
 ## Set up manual selection instead
 
-1. In RingFind, tap **Setup → Manual → Save RingFind → Save to Files**. Alternatively, AirDrop the included **RingFind.shortcut** to the iPhone.
+1. In RingFind, tap **Set Up Action Button → Manual → Save RingFind → Save to Files**. Alternatively, AirDrop the included **RingFind.shortcut** to the iPhone.
 2. Open the file on the iPhone and tap **Add Shortcut**. Its only two actions are **Take Screenshot** and **Share** with the screenshot as input. You can also create those two actions manually and name the shortcut **RingFind**.
 3. Go to **Settings → Action Button**, swipe to **Shortcut**, tap **Choose a Shortcut**, and select **RingFind**. This replaces the current button assignment. To change it back, choose the previous action in the same menu. [Apple’s instructions](https://support.apple.com/guide/shortcuts/run-shortcuts-with-the-action-button-apdfea15680b/ios)
 4. With a non-sensitive screen open, press and hold the Action button. Choose **RingFind** in the list of actions below the apps. The **RingFind Direct** destination in the apps row can send the entire screenshot immediately. Scroll to **Edit Actions** to make it a favorite. The share sheet also offers other destinations, so select RingFind to keep the screenshot local.
-5. For Google’s controls, tap **Send full image to Google Lens** before drawing. To keep the rest of the image local, circle one item or drag a diagonal. **Lifting your finger sends the entire dashed rectangle to Google Lens immediately**, including the corners. Use a non-sensitive image. Move the controls with the arrow before you draw if they cover the item. You can tap × before drawing to cancel.
+5. For Google’s controls, tap **Send full image** before drawing. To keep the rest of the image local, circle one item or drag a diagonal. **Lifting your finger sends the entire dashed rectangle to Google Lens immediately**, including the corners. Use a non-sensitive image. Move the controls with the arrow before you draw if they cover the item. You can tap × before drawing to cancel.
 6. Results are designed to open in the same sheet. Swipe down from the results handle or tap **×** to finish. The crop icon lets you circle something else on the same screenshot. VoiceOver users can adjust the selection with accessibility actions and activate **Search**.
 
 On a phone without an Action button, use **Settings → Accessibility → Touch → Back Tap → Double Tap → RingFind**. [Apple’s Back Tap guide](https://support.apple.com/guide/shortcuts/apd897693606/ios)
@@ -74,9 +79,11 @@ The included **RingFindTests** suite covers tracing, cropping, invalid input, mo
 
 ## What was tested
 
-The iPhone app and both embedded extensions compiled in Debug and Release without device signing. Isolated tests of Direct’s Swift consent logic passed for first use, duplicate starts, repeat use and revocation. The offline Direct preview passed Chromium touch and WebKit pointer tests at iPhone sizes. It stops before a real upload. All 15 tests passed on an iPhone 15 Pro simulator with iOS 27.3. The image receiver tests include captions, PNG data, temporary files, empty input, multiple pictures and corrupt bytes. These tests use synthetic images. A hardware button press and the Shortcuts handoff require a separate test on a physical phone. A WebKit browser at iPhone dimensions submitted a synthetic image of three shapes to the Lens form. It reached Google Search, then encountered a traffic check (HTTP 429). Verify selection controls and swipe dismissal on an iPhone with a harmless test image before relying on them. The separate RingFind iPhone Preview file simulates the manual crop workflow only.
+The iPhone app and both embedded extensions compiled in Debug and Release without device signing. Isolated tests of Direct’s Swift consent logic passed for first use, duplicate starts, repeat use and revocation. The offline Direct preview passed Chromium touch and WebKit pointer tests at iPhone sizes. It stops before a real upload. All 19 tests passed on an iPhone 15 Pro simulator with iOS 27.3. Tests include background request preparation, cancellation, portrait and landscape screenshot downsampling, captions, PNG data, temporary files, empty input, multiple pictures and corrupt bytes. These tests use synthetic images. A hardware button press and the Shortcuts handoff require a separate test on a physical phone. A WebKit browser at iPhone dimensions submitted a synthetic image of three shapes to the Lens form. It reached Google Search, then encountered a traffic check (HTTP 429). Verify selection controls and swipe dismissal on an iPhone with a harmless test image before relying on them. The separate RingFind iPhone Preview file simulates the manual crop workflow only.
 
 ## Making this available to others
+
+Review the [RingFind App Store checklist](AppStore.md) before enrolling or submitting a build.
 
 For ongoing installation by other people, use a developer account with [App Store distribution](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/overview-of-submitting-for-review/). [TestFlight](https://developer.apple.com/testflight/) is suitable for a limited beta. This source build is not a public listing.
 

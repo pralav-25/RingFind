@@ -26,12 +26,14 @@ import SwiftUI
 import UIKit
 
 struct DirectSearch: View {
-    let image: UIImage
+    let image: UIImage?
     let finish: () -> Void
     private let consent = DirectConsent(defaults: .standard)
+    @State private var approved = DirectConsent(defaults: .standard).allowed
     @State private var session = DirectSession()
     @State private var upload: LensUpload?
     @State private var failed = false
+    @State private var closing = false
 
     var body: some View {
         ZStack {
@@ -42,59 +44,64 @@ struct DirectSearch: View {
                 } description: {
                     Text("RingFind couldn’t prepare this image. Nothing was sent.")
                 } actions: {
-                    Button("Close", action: finish)
-                    Button("Turn off automatic uploads") {
-                        consent.revoke()
-                        finish()
-                    }
+                    Button("Close", action: close)
+                    Button("Turn off automatic uploads", action: revoke)
                 }
-            } else if session.started || consent.allowed {
-                ProgressView("Opening Google Lens…")
+            } else if approved {
+                LensResults(upload: upload, changeCrop: nil, close: close, disableDirect: revoke, preview: image)
+            } else if let image {
+                consentView(image)
             } else {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
-                        Label("RingFind Direct", systemImage: "viewfinder")
-                            .foregroundStyle(Ink.mint).font(.headline)
-                        Text("Send full images automatically?")
-                            .font(.title.bold()).fixedSize(horizontal: false, vertical: true)
-                        Image(uiImage: image).resizable().scaledToFit()
-                            .frame(maxWidth: .infinity, maxHeight: 170)
-                            .accessibilityLabel("Image ready to send")
-                        Text("Google Lens will receive this entire image and every image you share with RingFind Direct, including screenshots from the Action button.")
-                        Text("Messages, notifications and other private details can be visible. Uploads happen before you select an item.")
-                        Text("To stop future uploads, open the gear in the results and choose Turn off automatic uploads.")
-                            .font(.footnote).foregroundStyle(.secondary)
-                        Button("Allow and send full image") {
-                            consent.allow()
-                            startIfAllowed()
-                        }.buttonStyle(PillStyle())
-                        Button("Cancel", action: finish).buttonStyle(PillStyle(primary: false))
+                SearchProgress(label: "Opening image")
+                    .overlay(alignment: .topTrailing) {
+                        Button(action: close) { CircleTool(icon: "xmark") }
+                            .accessibilityLabel("Cancel").padding()
                     }
-                    .frame(maxWidth: 500)
-                    .padding(22)
-                }
             }
         }
         .preferredColorScheme(.dark)
         .privacySensitive()
-        .onAppear(perform: startIfAllowed)
-        .sheet(item: $upload, onDismiss: finish) { item in
-            LensResults(upload: item, changeCrop: nil, close: { upload = nil }, disableDirect: {
-                consent.revoke()
-                upload = nil
-            })
-            .presentationDetents([.large])
-            .presentationDragIndicator(.visible)
-            .preferredColorScheme(.dark)
+        .task(id: approved && image != nil) {
+            guard !closing, approved, let image, session.begin(ifAllowedBy: consent) else { return }
+            let prepared = await LensUpload.prepareFullImage(image)
+            guard !Task.isCancelled, !closing, consent.allowed else { return }
+            guard let prepared else { failed = true; return }
+            upload = prepared
         }
     }
 
-    private func startIfAllowed() {
-        guard session.begin(ifAllowedBy: consent) else { return }
-        guard let prepared = LensUpload(fullImage: image) else {
-            failed = true
-            return
-        }
-        upload = prepared
+    private func consentView(_ image: UIImage) -> some View {
+        ScrollView {
+            VStack(spacing: 18) {
+                Image(uiImage: image).resizable().scaledToFit()
+                    .frame(maxHeight: 210).clipShape(RoundedRectangle(cornerRadius: 14))
+                    .accessibilityLabel("Image to share")
+                Text("Allow automatic uploads?")
+                    .font(.title.bold()).multilineTextAlignment(.center)
+                Text("Google Lens will receive this entire image and every future image shared with RingFind Direct, including Action button screenshots.")
+                Text("Messages and notifications are included. Uploads start before you select an item.")
+                Text("To stop, open the gear in results and turn off automatic uploads.")
+                    .font(.footnote).foregroundStyle(Ink.muted)
+                Button("Allow and send full image") {
+                    guard !closing else { return }
+                    consent.allow()
+                    approved = true
+                }.buttonStyle(PillStyle())
+                Button("Cancel", action: close).frame(minHeight: 44)
+            }
+            .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: 460).padding(24)
+        }.scrollBounceBehavior(.basedOnSize)
+    }
+
+    private func revoke() {
+        consent.revoke()
+        close()
+    }
+
+    private func close() {
+        guard !closing else { return }
+        closing = true
+        finish()
     }
 }

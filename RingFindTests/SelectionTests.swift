@@ -91,10 +91,10 @@ final class SelectionTests: XCTestCase {
 
 final class SharedImageTests: XCTestCase {
     @MainActor
-    private func sample(width: CGFloat = 31) -> UIImage {
+    private func sample(width: CGFloat = 31, height: CGFloat = 17) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
-        let size = CGSize(width: width, height: 17)
+        let size = CGSize(width: width, height: height)
         return UIGraphicsImageRenderer(size: size, format: format).image { context in
             UIColor.systemTeal.setFill()
             context.fill(CGRect(origin: .zero, size: size))
@@ -154,6 +154,62 @@ final class SharedImageTests: XCTestCase {
         ])
         XCTAssertEqual(received.cgImage?.width, 23)
         XCTAssertEqual(received.cgImage?.height, 17)
+    }
+
+    @MainActor
+    func testDirectDownsamplesPortraitWhileManualAndPickerRetainDetail() async throws {
+        let data = try XCTUnwrap(sample(width: 1320, height: 2868).pngData())
+        let direct = try await ImageLoader.loadSharedImage(from: [item(pngProvider(data))],
+                                                           maximumPixelSize: 1600)
+        let reduced = try XCTUnwrap(direct.cgImage)
+        XCTAssertEqual(reduced.height, 1600)
+        XCTAssertEqual(Double(reduced.width), 1320.0 * 1600 / 2868, accuracy: 1)
+
+        let manual = try await ImageLoader.loadSharedImage(from: [item(pngProvider(data))])
+        let full = try XCTUnwrap(manual.cgImage)
+        XCTAssertEqual(full.height, 2688)
+        XCTAssertEqual(Double(full.width), 1320.0 * 2688 / 2868, accuracy: 1)
+        let picker = try await ImageLoader.load(data)
+        XCTAssertEqual(picker.cgImage?.width, full.width)
+        XCTAssertEqual(picker.cgImage?.height, full.height)
+    }
+
+    @MainActor
+    func testDirectCapsLandscapeScreenshotAndPreservesSmallImages() async throws {
+        let provider = NSItemProvider(object: sample(width: 2556, height: 1179))
+        let direct = try await ImageLoader.loadSharedImage(from: [item(provider)],
+                                                           maximumPixelSize: 1600)
+        let bitmap = try XCTUnwrap(direct.cgImage)
+        XCTAssertEqual(bitmap.width, 1600)
+        XCTAssertEqual(Double(bitmap.height), 1179.0 * 1600 / 2556, accuracy: 1)
+
+        let data = try XCTUnwrap(sample(width: 47).pngData())
+        let small = try await ImageLoader.loadSharedImage(from: [item(pngProvider(data))],
+                                                          maximumPixelSize: 1600)
+        XCTAssertEqual(small.cgImage?.width, 47)
+        XCTAssertEqual(small.cgImage?.height, 17)
+    }
+
+    @MainActor
+    func testCancelledDirectShareStopsBeforeReadingProvider() async {
+        let provider = NSItemProvider()
+        provider.registerDataRepresentation(forTypeIdentifier: UTType.png.identifier,
+                                            visibility: .all) { complete in
+            XCTFail("Cancelled request read the image")
+            complete(nil, ImageLoader.Failure.invalidImage)
+            return nil
+        }
+        // Both tasks are main-actor isolated, so cancellation precedes the first read.
+        let request = Task { @MainActor in
+            try await ImageLoader.loadSharedImage(from: [item(provider)], maximumPixelSize: 1600)
+        }
+        request.cancel()
+        do {
+            _ = try await request.value
+            XCTFail("Expected cancellation")
+        } catch is CancellationError {
+            return
+        } catch { XCTFail(error.localizedDescription) }
     }
 
     @MainActor
@@ -249,6 +305,27 @@ final class RequestTests: XCTestCase {
         XCTAssertEqual(decoded.width, 720)
         XCTAssertEqual(decoded.height, 1600)
         XCTAssertNil(LensUpload(fullImage: UIImage()))
+    }
+
+    @MainActor
+    func testBackgroundPreparationPreservesFullUploadAndChecksCancellation() async throws {
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 32, height: 48)).image { ctx in
+            UIColor.orange.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 32, height: 48))
+        }
+        let result = await LensUpload.prepareFullImage(image)
+        let prepared = try XCTUnwrap(result)
+        XCTAssertEqual(prepared.scope, .fullImage)
+        XCTAssertEqual(prepared.request.httpMethod, "POST")
+        XCTAssertEqual(prepared.request.url?.absoluteString, "https://lens.google.com/v3/upload")
+        XCTAssertFalse(try XCTUnwrap(prepared.request.httpBody).isEmpty)
+
+        let task = Task { () -> LensUpload? in
+            withUnsafeCurrentTask { $0?.cancel() }
+            return await LensUpload.prepareFullImage(image)
+        }
+        let cancelled = await task.value
+        XCTAssertNil(cancelled)
     }
 
     func testEmptyImageLoaderRejectsInvalidInput() async {

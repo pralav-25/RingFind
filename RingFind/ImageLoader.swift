@@ -1,23 +1,35 @@
 import Foundation
 import ImageIO
 import UIKit
+import UniformTypeIdentifiers
 
 enum ImageLoader {
     enum Failure: Error { case invalidImage }
 
-    /// Read one image, apply EXIF orientation, and cap the decoded bitmap
-    /// to keep memory pressure down in an extension.
-    static func load(_ data: Data) async throws -> UIImage {
+    /// Decode just the required pixels, retaining the larger default for manual crops.
+    static func load(_ data: Data, maximumPixelSize: Int = 2688) async throws -> UIImage {
+        try Task.checkCancellation()
+        guard !data.isEmpty, maximumPixelSize > 0 else { throw Failure.invalidImage }
         let decoded = try await Task.detached(priority: .userInitiated) {
+            // Do not cache a full-size bitmap alongside the ImageIO thumbnail.
+            let sourceOptions = [kCGImageSourceShouldCache: false] as CFDictionary
+            guard let source = CGImageSourceCreateWithData(data as CFData, sourceOptions) else {
+                throw Failure.invalidImage
+            }
+            var limit = min(maximumPixelSize, 2688)
+            if let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+               let width = properties[kCGImagePropertyPixelWidth] as? Int,
+               let height = properties[kCGImagePropertyPixelHeight] as? Int,
+               width > 0, height > 0 {
+                limit = min(limit, max(width, height))
+            }
             let options: [CFString: Any] = [
                 kCGImageSourceCreateThumbnailFromImageAlways: true,
                 kCGImageSourceCreateThumbnailWithTransform: true,
                 kCGImageSourceShouldCacheImmediately: true,
-                kCGImageSourceThumbnailMaxPixelSize: 2688
+                kCGImageSourceThumbnailMaxPixelSize: limit
             ]
-            guard !data.isEmpty,
-                  let source = CGImageSourceCreateWithData(data as CFData, nil),
-                  let bitmap = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+            guard let bitmap = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
             else { throw Failure.invalidImage }
             return bitmap
         }.value
@@ -25,8 +37,6 @@ enum ImageLoader {
         return UIImage(cgImage: decoded)
     }
 }
-
-import UniformTypeIdentifiers
 
 extension ImageLoader {
     enum ShareFailure: String, Error {
@@ -41,8 +51,11 @@ extension ImageLoader {
     /// Count pictures, not captions or the different formats of one picture.
     /// Never substitute a photo from the library or the clipboard.
     @MainActor
-    static func loadSharedImage(from items: [NSExtensionItem]) async throws -> UIImage {
+    static func loadSharedImage(from items: [NSExtensionItem],
+                                maximumPixelSize: Int = 2688) async throws -> UIImage {
         try Task.checkCancellation()
+        guard maximumPixelSize > 0 else { throw Failure.invalidImage }
+        let limit = min(maximumPixelSize, 2688)
         var seen = Set<ObjectIdentifier>()
         let providers = items.flatMap { $0.attachments ?? [] }
             .filter { seen.insert(ObjectIdentifier($0)).inserted }
@@ -77,7 +90,7 @@ extension ImageLoader {
                 }
             }
             if let bytes {
-                if let image = try? await load(bytes) { return image }
+                if let image = try? await load(bytes, maximumPixelSize: limit) { return image }
                 failure = .unreadable
             }
         }
@@ -90,7 +103,7 @@ extension ImageLoader {
                 }
             }
             try Task.checkCancellation()
-            if let object, let image = normalized(object) { return image }
+            if let object, let image = normalized(object, maximumPixelSize: limit) { return image }
         }
 
         for type in types {
@@ -112,10 +125,10 @@ extension ImageLoader {
             try Task.checkCancellation()
             switch item {
             case .image(let object):
-                if let image = normalized(object) { return image }
+                if let image = normalized(object, maximumPixelSize: limit) { return image }
                 failure = .unreadable
             case .file(let bytes?), .bytes(let bytes):
-                if let image = try? await load(bytes) { return image }
+                if let image = try? await load(bytes, maximumPixelSize: limit) { return image }
                 failure = .unreadable
             case .file(nil): failure = .file
             case nil: break
@@ -131,7 +144,7 @@ extension ImageLoader {
             }
             if case .file(let bytes) = file {
                 if let bytes {
-                    if let image = try? await load(bytes) { return image }
+                    if let image = try? await load(bytes, maximumPixelSize: limit) { return image }
                     failure = .unreadable
                 } else {
                     failure = .file
@@ -157,13 +170,15 @@ extension ImageLoader {
     }
 
     @MainActor
-    private static func normalized(_ image: UIImage) -> UIImage? {
+    private static func normalized(_ image: UIImage, maximumPixelSize: Int) -> UIImage? {
         let w = image.size.width * image.scale, h = image.size.height * image.scale
         guard w.isFinite, h.isFinite, w > 0, h > 0 else { return nil }
-        let factor = min(1, 2688 / max(w, h))
+        let factor = min(1, CGFloat(maximumPixelSize) / max(w, h))
         if image.imageOrientation == .up, factor == 1, let bitmap = image.cgImage {
-            return UIImage(cgImage: bitmap)
+            // Reuse the provider's pixels. Only a scale change needs a new wrapper.
+            return image.scale == 1 ? image : UIImage(cgImage: bitmap)
         }
+        // Rotate and scale together, without a second full-resolution intermediate.
         let size = CGSize(width: max(1, (w * factor).rounded()), height: max(1, (h * factor).rounded()))
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1

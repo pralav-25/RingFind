@@ -9,7 +9,7 @@ struct RingFindApp: App {
             #if targetEnvironment(macCatalyst)
             PhoneDemo().tint(Ink.mint).preferredColorScheme(.dark)
             #else
-            StartScreen().tint(Ink.mint).preferredColorScheme(.dark)
+            StartScreen()
             #endif
         }
     }
@@ -25,59 +25,66 @@ private struct StartScreen: View {
     @State private var isReading = false
     @State private var showGuide = false
     @State private var failed = false
+    @State private var showPrivacy = false
 
     var body: some View {
-        ZStack {
-            Ink.background.ignoresSafeArea()
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    HStack {
-                        Image("AppIconInline").resizable().frame(width: 38, height: 38)
-                            .clipShape(RoundedRectangle(cornerRadius: 11)).accessibilityHidden(true)
-                        Text("RingFind").font(.title2.bold()).tracking(-0.8)
-                        Spacer()
-                        Button("Setup") { showGuide = true }
-                            .font(.body.weight(.semibold)).frame(minHeight: 44)
-                    }
-                    VStack(alignment: .leading, spacing: 9) {
-                        Text("Hold to search.").foregroundStyle(Ink.mint)
-                            .font(.system(size: 40, weight: .bold, design: .rounded))
-                            .minimumScaleFactor(0.7).lineLimit(1).tracking(-1.3)
-                        Text("Set up RingFind Direct to send a screenshot to Google Lens when you hold the Action button.")
-                            .font(.body).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                    }
-                    Button { showGuide = true } label: {
-                        Label("Set up the Action button", systemImage: "hand.tap")
-                    }.buttonStyle(PillStyle())
-                    Button(action: trySample) {
-                        Image("Camera").resizable().aspectRatio(contentMode: .fit)
-                            .clipShape(RoundedRectangle(cornerRadius: 25, style: .continuous))
-                            .overlay(alignment: .bottomLeading) {
-                                Label("Try it", systemImage: "hand.draw")
-                                    .font(.subheadline.weight(.semibold))
-                                    .padding(.horizontal, 15).padding(.vertical, 9)
-                                    .foregroundStyle(.white)
-                                    .background(.black.opacity(0.78), in: Capsule()).padding(14)
+        NavigationStack {
+            GeometryReader { bounds in
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 0) {
+                        Spacer(minLength: 14)
+                        Button(action: trySample) {
+                            SamplePhoto()
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Try the sample camera photo")
+                        .accessibilityHint("Opens the photo so you can circle an item.")
+                        VStack(spacing: 6) {
+                            Text("Circle an item").font(.title2.bold())
+                            Text("Lift your finger to search the framed area with Google Lens.")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 18).padding(.top, 24)
+                        Spacer(minLength: 30)
+                        VStack(spacing: 14) {
+                            PhotosPicker(selection: $item, matching: .images) {
+                                Label(isReading ? "Opening…" : "Choose a Photo", systemImage: "photo.on.rectangle")
                             }
-                    }.buttonStyle(.plain).accessibilityLabel("Try circling the sample camera")
-                    VStack(spacing: 12) {
-                        PhotosPicker(selection: $item, matching: .images) {
-                            Label(isReading ? "Preparing image…" : "Choose a photo", systemImage: "photo")
-                        }.buttonStyle(PillStyle(primary: false))
+                            .buttonStyle(PillStyle())
+                            Button { showGuide = true } label: {
+                                Label("Set Up Action Button", systemImage: "iphone.gen3")
+                            }.buttonStyle(PillStyle(primary: false))
+                        }
+                        .glassControls().padding(.bottom, 22)
                     }
-                    Label {
-                        Text("Direct sends the whole screen after one-time approval. For the sample or a photo here, draw first to share only the framed area. RingFind doesn’t save screenshots to Photos.")
-                            .fixedSize(horizontal: false, vertical: true)
-                    } icon: {
-                        Image(systemName: "lock").foregroundStyle(Ink.mint)
-                    }.font(.footnote).foregroundStyle(.secondary)
+                    .frame(maxWidth: 460, minHeight: bounds.size.height)
+                    .padding(.horizontal, 22)
+                    .frame(maxWidth: .infinity)
+                    .disabled(isReading)
                 }
-                .frame(maxWidth: 490).padding(.horizontal, 22).padding(.vertical, 18)
-                .disabled(isReading)
+                .scrollBounceBehavior(.basedOnSize)
+                .background {
+                    ZStack {
+                        Color(uiColor: .systemBackground)
+                        RadialGradient(colors: [.orange.opacity(0.17), .clear],
+                                       center: UnitPoint(x: 0.85, y: 0.35),
+                                       startRadius: 0, endRadius: bounds.size.width)
+                    }.ignoresSafeArea()
+                }
             }
-            if isReading { ProgressView().controlSize(.large).padding(24).background(.regularMaterial, in: Circle()) }
+            .navigationTitle("RingFind")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showPrivacy = true } label: {
+                        Image(systemName: "info.circle")
+                    }.accessibilityLabel("Privacy and Sharing")
+                }
+            }
         }
         .sheet(isPresented: $showGuide) { Guide() }
+        .sheet(isPresented: $showPrivacy) { SharingGuide() }
         .fullScreenCover(item: $source) { current in
             SearchWorkspace(image: current.image) { source = nil }
         }
@@ -103,6 +110,56 @@ private struct StartScreen: View {
     private func trySample() {
         guard let image = UIImage(named: "Camera") else { failed = true; return }
         source = Source(image: image)
+    }
+}
+
+/// The arc is drawn in the camera photo's coordinate space so it stays on the
+/// lens on compact screens, in landscape and at different display scales.
+private struct SamplePhoto: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var traced = false
+
+    var body: some View {
+        Color.clear.aspectRatio(1.15, contentMode: .fit)
+            .overlay {
+                Image("Camera").resizable().scaledToFill()
+                    .aspectRatio(1.15, contentMode: .fit).clipped()
+            }
+            .overlay {
+                GeometryReader { proxy in
+                    let h = proxy.size.height
+                    let d = h * 1200 / 850
+                    Path { trace in
+                        trace.move(to: CGPoint(x: d * 0.636, y: h * 0.30))
+                        trace.addCurve(to: CGPoint(x: d * 0.318, y: h * 0.535),
+                                       control1: CGPoint(x: d * 0.533, y: h * 0.145),
+                                       control2: CGPoint(x: d * 0.322, y: h * 0.282))
+                        trace.addCurve(to: CGPoint(x: d * 0.692, y: h * 0.57),
+                                       control1: CGPoint(x: d * 0.307, y: h * 0.904),
+                                       control2: CGPoint(x: d * 0.645, y: h * 0.839))
+                        trace.addCurve(to: CGPoint(x: d * 0.53, y: h * 0.248),
+                                       control1: CGPoint(x: d * 0.739, y: h * 0.311),
+                                       control2: CGPoint(x: d * 0.618, y: h * 0.207))
+                    }
+                    .trim(from: 0, to: traced || reduceMotion ? 1 : 0)
+                    .stroke(Ink.mint, style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
+                    .offset(x: (proxy.size.width - d) / 2)
+                    .shadow(color: .black.opacity(0.48), radius: 2, y: 1)
+                    .onAppear {
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.72)) { traced = true }
+                    }
+                }
+            }
+            .overlay(alignment: .bottomLeading) {
+                Label("Try Sample", systemImage: "hand.draw")
+                    .font(.footnote.weight(.semibold)).foregroundStyle(.primary)
+                    .padding(.horizontal, 14).padding(.vertical, 10)
+                    .ringGlass(in: Capsule())
+                    .environment(\.colorScheme, .light)
+                    .padding(15)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
+            .contentShape(Rectangle())
     }
 }
 

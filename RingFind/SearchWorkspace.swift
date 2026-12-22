@@ -2,20 +2,73 @@ import SwiftUI
 import UIKit
 
 enum Ink {
-    static let background = Color(red: 0.048, green: 0.061, blue: 0.070)
-    static let panel = Color(red: 0.102, green: 0.119, blue: 0.133)
+    static let background = Color(red: 0.039, green: 0.052, blue: 0.059)
+    static let panel = Color(red: 0.091, green: 0.112, blue: 0.122)
     static let mint = Color(red: 0.47, green: 1.0, blue: 0.82)
+    static let muted = Color(red: 0.69, green: 0.73, blue: 0.74)
+}
+
+struct RingMark: View {
+    var body: some View {
+        GeometryReader { proxy in
+            let d = min(proxy.size.width, proxy.size.height)
+            ZStack {
+                Ellipse().trim(from: 0.07, to: 0.99)
+                    .stroke(LinearGradient(colors: [Ink.mint, Color(red: 0.19, green: 0.83, blue: 0.72)],
+                                           startPoint: .top, endPoint: .bottom),
+                            style: StrokeStyle(lineWidth: d * 0.104, lineCap: .round))
+                    .frame(width: d * 0.95, height: d * 0.71).rotationEffect(.degrees(-40))
+                Circle().fill(Ink.mint).frame(width: d * 0.23)
+            }.frame(width: d, height: d)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    @ViewBuilder
+    func ringGlass<S: InsettableShape>(in shape: S, tint: Color? = nil) -> some View {
+        if #available(iOS 26.0, *) {
+            self.glassEffect(.regular.tint(tint).interactive(), in: shape)
+        } else if let tint {
+            self.background(tint, in: shape)
+        } else {
+            self.background(.regularMaterial, in: shape)
+        }
+    }
+
+    @ViewBuilder
+    func glassControls() -> some View {
+        if #available(iOS 26.0, *) {
+            GlassEffectContainer(spacing: 8) { self }
+        } else {
+            self
+        }
+    }
+}
+
+struct CircleTool: View {
+    let icon: String
+    var body: some View {
+        Image(systemName: icon).font(.system(size: 17, weight: .medium))
+            .foregroundStyle(.primary)
+            .frame(width: 44, height: 44)
+            .ringGlass(in: Circle())
+            .contentShape(Circle())
+    }
 }
 
 struct PillStyle: ButtonStyle {
     var primary = true
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.font(.headline)
-            .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 52)
-            .background(primary ? Ink.mint : Ink.panel, in: Capsule())
-            .foregroundStyle(primary ? Ink.background : Color.white)
-            .opacity(configuration.isPressed ? 0.70 : 1)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 18).padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .foregroundStyle(primary ? Color.white : Color.primary)
+            .ringGlass(in: Capsule(), tint: primary ? Color(uiColor: .systemBlue) : nil)
             .contentShape(Capsule())
+            .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
 
@@ -34,14 +87,14 @@ struct SearchWorkspace: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            Ink.background.ignoresSafeArea()
+            GeometryReader { proxy in
+                Image(uiImage: image).resizable().scaledToFill()
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+                    .clipped().blur(radius: 44).opacity(0.24)
+            }.ignoresSafeArea().accessibilityHidden(true).allowsHitTesting(false)
             SelectionView(image: image, selection: $selection, onStrokeEnd: submit)
                 .ignoresSafeArea()
-            RoundedRectangle(cornerRadius: 34, style: .continuous)
-                .strokeBorder(LinearGradient(colors: [Ink.mint, .clear, .clear, Ink.mint],
-                                             startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 3)
-                .ignoresSafeArea()
-                .allowsHitTesting(false)
             VStack(spacing: 0) {
                 if !topDock { Spacer(minLength: 0) }
                 dock
@@ -75,23 +128,25 @@ struct SearchWorkspace: View {
     }
 
     private var dock: some View {
-        VStack(spacing: 3) {
-            Text("Circle an item to send only the framed area to Google Lens when you lift your finger.")
+        VStack(spacing: 11) {
+            Text("Circle an item. Lift to send the framed area to Google Lens.")
                 .font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.85))
-                .multilineTextAlignment(.center).padding(.horizontal, 6)
-            HStack(spacing: 3) {
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            HStack(spacing: 12) {
                 tool("xmark", "Cancel", action: onCancel)
                 if selection == nil {
                     Button(action: sendFullImage) {
-                        Text("Send full image to Google Lens")
+                        Label("Send full image", systemImage: "viewfinder")
                             .font(.subheadline.weight(.semibold)).multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.horizontal, 8).padding(.vertical, 4)
                             .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(Ink.mint, in: RoundedRectangle(cornerRadius: 20))
-                            .foregroundStyle(Ink.background)
+                            .ringGlass(in: Capsule())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("Send full image to Google Lens")
                     .accessibilityHint("Uploads everything visible in this image before you select an area.")
                 } else {
                     tool("arrow.uturn.backward", "Clear selection") { selection = nil }
@@ -99,7 +154,7 @@ struct SearchWorkspace: View {
                         Label("Search", systemImage: "magnifyingglass")
                             .lineLimit(1).minimumScaleFactor(0.65)
                             .font(.headline).frame(maxWidth: .infinity, minHeight: 44)
-                            .background(Ink.mint, in: Capsule()).foregroundStyle(Ink.background)
+                            .ringGlass(in: Capsule(), tint: .blue)
                     }.buttonStyle(.plain).accessibilityHint("Send the framed area to Google Lens.")
                 }
                 tool(topDock ? "arrow.down.to.line" : "arrow.up.to.line",
@@ -107,21 +162,17 @@ struct SearchWorkspace: View {
                     withAnimation(reduceMotion ? nil : .snappy) { topDock.toggle() }
                 }
             }
+            .glassControls()
         }
-        .padding(.horizontal, 6)
-        .padding(.top, 10).padding(.bottom, 6)
+        .padding(.horizontal, 9)
+        .padding(.top, 14).padding(.bottom, 10)
         .frame(maxWidth: 440)
-        .background(.black.opacity(0.72), in: RoundedRectangle(cornerRadius: 28))
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 28))
-        .overlay { RoundedRectangle(cornerRadius: 28).stroke(.white.opacity(0.22), lineWidth: 1) }
-        .shadow(color: .black.opacity(0.25), radius: 10)
         .foregroundStyle(.white)
     }
 
     private func tool(_ symbol: String, _ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 17, weight: .semibold))
-                .frame(width: 44, height: 44).contentShape(Circle())
+            CircleTool(icon: symbol)
         }.buttonStyle(.plain).accessibilityLabel(title)
     }
 
