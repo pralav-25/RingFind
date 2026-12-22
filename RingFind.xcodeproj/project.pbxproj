@@ -1,0 +1,670 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		10A00000000000000000001A /* RingFindAction.appex in Embed App Extensions */ = { isa = PBXBuildFile; fileRef = 10A000000000000000000006 /* RingFindAction.appex */; settings = { ATTRIBUTES = ( RemoveHeadersOnCopy, ); }; };
+		10D00000000000000000001A /* RingFindDirect.appex in Embed App Extensions */ = { isa = PBXBuildFile; fileRef = 10D000000000000000000006 /* RingFindDirect.appex */; settings = { ATTRIBUTES = ( RemoveHeadersOnCopy, ); }; };
+		10A00000000000000000001F /* RingFindApp.swift in Sources */ = { isa = PBXBuildFile; fileRef = 10A000000000000000000008 /* RingFindApp.swift */; };
+		10A000000000000000000020 /* SelectionView.swift in Sources */ = { isa = PBXBuildFile; fileRef = 10A000000000000000000009 /* SelectionView.swift */; };
+		10A000000000000000000021 /* ImageLoader.swift in Sources */ = { isa = PBXBuildFile; fileRef = 10A00000000000000000000A /* ImageLoader.swift */; };
+		10A000000000000000000022 /* SearchWorkspace.swift in Sources */ = { isa = PBXBuildFile; fileRef = 10A00000000000000000000B /* SearchWorkspace.swift */; };
+		10A000000000000000000023 /* Guide.swift in Sources */ = { isa = PBXBuildFile; fileRef = 10A00000000000000000000C /* Guide.swift */; };
+		10A000000000000000000024 /* LensResults.swift in Sources */ = { isa = PBXBuildFile; fileRef = 10A00000000000000000000D /* LensResults.swift */; };
+		10A000000000000000000027 /* Assets.xcassets in Resources */ = { isa = PBXBuildFile; fileRef = 10A000000000000000000010 /* Assets.xcassets */; };
+		10A000000000000000000040 /* RingFind.shortcut in Resources */ = { isa = PBXBuildFile; fileRef = 10A000000000000000000041 /* RingFind.shortcut */; };
+		10D000000000000000000040 /* RingFind Direct.shortcut in Resources */ = { isa = PBXBuildFile; fileRef = 10D000000000000000000041 /* RingFind Direct.shortcut */; };
+		10A00000000000000000002E /* ActionViewController.swift in Sources */ = { isa = PBXBuildFile; fileRef = 10A00000000000000000000E /* ActionViewController.swift */; };
+		10D00000000000000000002E /* ActionViewController.swift in Sources */ = { isa = PBXBuildFile; fileRef = 10A00000000000000000000E /* ActionViewController.swift */; };
+		10A00000000000000000002F /* SelectionView.swift in Sources */ = { isa = PBXBuildFile; fileRef = 10A000000000000000000009 /* SelectionView.swift */; };
+		10D00000000000000000002F /* SelectionView.swift in Sources */ = { isa = PBXBuildFile; fileRef = 10A000000000000000000009 /* SelectionView.swift */; };
+		10A000000000000000000030 /* LensResults.swift in Sources */ = { isa = PBXBuildFile; fileRef = 10A00000000000000000000D /* LensResults.swift */; };
+		10D000000000000000000030 /* LensResults.swift in Sources */ = { isa = PBXBuildFile; fileRef = 10A00000000000000000000D /* LensResults.swift */; };
+		10A00000000000000000003F /* ImageLoader.swift in Sources */ = { isa = PBXBuildFile; fileRef = 10A00000000000000000000A /* ImageLoader.swift */; };
+		10D00000000000000000003F /* ImageLoader.swift in Sources */ = { isa = PBXBuildFile; fileRef = 10A00000000000000000000A /* ImageLoader.swift */; };
+		10A000000000000000000031 /* SearchWorkspace.swift in Sources */ = { isa = PBXBuildFile; fileRef = 10A00000000000000000000B /* SearchWorkspace.swift */; };
+		10D000000000000000000031 /* SearchWorkspace.swift in Sources */ = { isa = PBXBuildFile; fileRef = 10A00000000000000000000B /* SearchWorkspace.swift */; };
+		10D000000000000000000043 /* DirectSearch.swift in Sources */ = { isa = PBXBuildFile; fileRef = 10D000000000000000000042 /* DirectSearch.swift */; };
+		10A000000000000000000038 /* SelectionTests.swift in Sources */ = { isa = PBXBuildFile; fileRef = 10A00000000000000000000F /* SelectionTests.swift */; };
+		10D000000000000000000045 /* PrivacyInfo.xcprivacy in Resources */ = { isa = PBXBuildFile; fileRef = 10D000000000000000000044 /* PrivacyInfo.xcprivacy */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		10A000000000000000000029 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 10A000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 10A000000000000000000003;
+			remoteInfo = RingFindAction;
+		};
+		10D000000000000000000029 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 10A000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 10D000000000000000000003;
+			remoteInfo = RingFindDirect;
+		};
+		10A00000000000000000003C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 10A000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 10A000000000000000000002;
+			remoteInfo = RingFind;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		10A00000000000000000001B /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			name = "Embed App Extensions";
+			files = (
+				10A00000000000000000001A /* RingFindAction.appex in Embed App Extensions */,
+				10D00000000000000000001A /* RingFindDirect.appex in Embed App Extensions */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		10A000000000000000000005 /* RingFind.app */ = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RingFind.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		10A000000000000000000006 /* RingFindAction.appex */ = { isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RingFindAction.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		10D000000000000000000006 /* RingFindDirect.appex */ = { isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RingFindDirect.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		10A000000000000000000007 /* RingFindTests.xctest */ = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RingFindTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		10A000000000000000000008 /* RingFindApp.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RingFindApp.swift; sourceTree = "<group>"; };
+		10A000000000000000000009 /* SelectionView.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionView.swift; sourceTree = "<group>"; };
+		10A00000000000000000000A /* ImageLoader.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageLoader.swift; sourceTree = "<group>"; };
+		10A00000000000000000000B /* SearchWorkspace.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchWorkspace.swift; sourceTree = "<group>"; };
+		10A00000000000000000000C /* Guide.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Guide.swift; sourceTree = "<group>"; };
+		10A00000000000000000000D /* LensResults.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LensResults.swift; sourceTree = "<group>"; };
+		10A00000000000000000000E /* ActionViewController.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionViewController.swift; sourceTree = "<group>"; };
+		10A00000000000000000000F /* SelectionTests.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionTests.swift; sourceTree = "<group>"; };
+		10A000000000000000000010 /* Assets.xcassets */ = { isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		10A000000000000000000041 /* RingFind.shortcut */ = { isa = PBXFileReference; lastKnownFileType = file; path = RingFind.shortcut; sourceTree = SOURCE_ROOT; };
+		10D000000000000000000041 /* RingFind Direct.shortcut */ = { isa = PBXFileReference; lastKnownFileType = file; path = "RingFind Direct.shortcut"; sourceTree = SOURCE_ROOT; };
+		10A000000000000000000011 /* Info.plist */ = { isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		10D000000000000000000011 /* Info.plist */ = { isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		10D000000000000000000042 /* DirectSearch.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectSearch.swift; sourceTree = "<group>"; };
+		10D000000000000000000044 /* PrivacyInfo.xcprivacy */ = { isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		10A000000000000000000026 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		10A000000000000000000033 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		10D000000000000000000033 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		10A00000000000000000003A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		10A000000000000000000012 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				10A000000000000000000005 /* RingFind.app */,
+				10A000000000000000000006 /* RingFindAction.appex */,
+				10D000000000000000000006 /* RingFindDirect.appex */,
+				10A000000000000000000007 /* RingFindTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		10A000000000000000000013 /* RingFind */ = {
+			isa = PBXGroup;
+			children = (
+				10A000000000000000000008 /* RingFindApp.swift */,
+				10A000000000000000000009 /* SelectionView.swift */,
+				10A00000000000000000000A /* ImageLoader.swift */,
+				10A00000000000000000000B /* SearchWorkspace.swift */,
+				10A00000000000000000000C /* Guide.swift */,
+				10A00000000000000000000D /* LensResults.swift */,
+				10A000000000000000000010 /* Assets.xcassets */,
+				10A000000000000000000041 /* RingFind.shortcut */,
+				10D000000000000000000041 /* RingFind Direct.shortcut */,
+			);
+			path = RingFind;
+			sourceTree = "<group>";
+		};
+		10A000000000000000000014 /* RingFindAction */ = {
+			isa = PBXGroup;
+			children = (
+				10A00000000000000000000E /* ActionViewController.swift */,
+				10A000000000000000000011 /* Info.plist */,
+			);
+			path = RingFindAction;
+			sourceTree = "<group>";
+		};
+		10D000000000000000000014 /* RingFindDirect */ = {
+			isa = PBXGroup;
+			children = (
+				10D000000000000000000044 /* PrivacyInfo.xcprivacy */,
+				10D000000000000000000042 /* DirectSearch.swift */,
+				10D000000000000000000011 /* Info.plist */,
+			);
+			path = RingFindDirect;
+			sourceTree = "<group>";
+		};
+		10A000000000000000000015 /* RingFindTests */ = {
+			isa = PBXGroup;
+			children = (
+				10A00000000000000000000F /* SelectionTests.swift */,
+			);
+			path = RingFindTests;
+			sourceTree = "<group>";
+		};
+		10A000000000000000000016 = {
+			isa = PBXGroup;
+			children = (
+				10A000000000000000000013 /* RingFind */,
+				10A000000000000000000014 /* RingFindAction */,
+				10D000000000000000000014 /* RingFindDirect */,
+				10A000000000000000000015 /* RingFindTests */,
+				10A000000000000000000012 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		10A000000000000000000002 /* RingFind */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 10A00000000000000000001E /* Build configuration list for PBXNativeTarget "RingFind" */;
+			buildPhases = (
+				10A000000000000000000025 /* Sources */,
+				10A000000000000000000026 /* Frameworks */,
+				10A000000000000000000028 /* Resources */,
+				10A00000000000000000001B /* Embed App Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				10A00000000000000000002A /* PBXTargetDependency */,
+				10D00000000000000000002A /* PBXTargetDependency */,
+			);
+			name = RingFind;
+			productName = RingFind;
+			productReference = 10A000000000000000000005 /* RingFind.app */;
+			productType = "com.apple.product-type.application";
+		};
+		10A000000000000000000003 /* RingFindAction */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 10A00000000000000000002D /* Build configuration list for PBXNativeTarget "RingFindAction" */;
+			buildPhases = (
+				10A000000000000000000032 /* Sources */,
+				10A000000000000000000033 /* Frameworks */,
+				10A000000000000000000034 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RingFindAction;
+			productName = RingFindAction;
+			productReference = 10A000000000000000000006 /* RingFindAction.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		10D000000000000000000003 /* RingFindDirect */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 10D00000000000000000002D /* Build configuration list for PBXNativeTarget "RingFindDirect" */;
+			buildPhases = (
+				10D000000000000000000032 /* Sources */,
+				10D000000000000000000033 /* Frameworks */,
+				10D000000000000000000034 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RingFindDirect;
+			productName = RingFindDirect;
+			productReference = 10D000000000000000000006 /* RingFindDirect.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		10A000000000000000000004 /* RingFindTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 10A000000000000000000037 /* Build configuration list for PBXNativeTarget "RingFindTests" */;
+			buildPhases = (
+				10A000000000000000000039 /* Sources */,
+				10A00000000000000000003A /* Frameworks */,
+				10A00000000000000000003B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				10A00000000000000000003D /* PBXTargetDependency */,
+			);
+			name = RingFindTests;
+			productName = RingFindTests;
+			productReference = 10A000000000000000000007 /* RingFindTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		10A000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					10A000000000000000000002 = {
+						CreatedOnToolsVersion = 15.0;
+						ProvisioningStyle = Automatic;
+					};
+					10A000000000000000000003 = {
+						CreatedOnToolsVersion = 15.0;
+						ProvisioningStyle = Automatic;
+					};
+					10D000000000000000000003 = {
+						CreatedOnToolsVersion = 15.0;
+						ProvisioningStyle = Automatic;
+					};
+					10A000000000000000000004 = {
+						CreatedOnToolsVersion = 15.0;
+						ProvisioningStyle = Automatic;
+						TestTargetID = 10A000000000000000000002;
+					};
+				};
+			};
+			buildConfigurationList = 10A000000000000000000019 /* Build configuration list for PBXProject "RingFind" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 10A000000000000000000016;
+			productRefGroup = 10A000000000000000000012 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				10A000000000000000000002 /* RingFind */,
+				10A000000000000000000003 /* RingFindAction */,
+				10D000000000000000000003 /* RingFindDirect */,
+				10A000000000000000000004 /* RingFindTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		10A000000000000000000028 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				10A000000000000000000027 /* Assets.xcassets in Resources */,
+				10A000000000000000000040 /* RingFind.shortcut in Resources */,
+				10D000000000000000000040 /* RingFind Direct.shortcut in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		10A000000000000000000034 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		10D000000000000000000034 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				10D000000000000000000045 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		10A00000000000000000003B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		10A000000000000000000025 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				10A00000000000000000001F /* RingFindApp.swift in Sources */,
+				10A000000000000000000020 /* SelectionView.swift in Sources */,
+				10A000000000000000000021 /* ImageLoader.swift in Sources */,
+				10A000000000000000000022 /* SearchWorkspace.swift in Sources */,
+				10A000000000000000000023 /* Guide.swift in Sources */,
+				10A000000000000000000024 /* LensResults.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		10A000000000000000000032 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				10A00000000000000000002E /* ActionViewController.swift in Sources */,
+				10A00000000000000000002F /* SelectionView.swift in Sources */,
+				10A000000000000000000030 /* LensResults.swift in Sources */,
+				10A00000000000000000003F /* ImageLoader.swift in Sources */,
+				10A000000000000000000031 /* SearchWorkspace.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		10D000000000000000000032 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				10D00000000000000000002E /* ActionViewController.swift in Sources */,
+				10D00000000000000000002F /* SelectionView.swift in Sources */,
+				10D000000000000000000030 /* LensResults.swift in Sources */,
+				10D00000000000000000003F /* ImageLoader.swift in Sources */,
+				10D000000000000000000031 /* SearchWorkspace.swift in Sources */,
+				10D000000000000000000043 /* DirectSearch.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		10A000000000000000000039 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				10A000000000000000000038 /* SelectionTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		10A00000000000000000002A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 10A000000000000000000003 /* RingFindAction */;
+			targetProxy = 10A000000000000000000029 /* PBXContainerItemProxy */;
+		};
+		10D00000000000000000002A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 10D000000000000000000003 /* RingFindDirect */;
+			targetProxy = 10D000000000000000000029 /* PBXContainerItemProxy */;
+		};
+		10A00000000000000000003D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 10A000000000000000000002 /* RingFind */;
+			targetProxy = 10A00000000000000000003C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		10A000000000000000000017 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				RINGFIND_BASE_ID = app.ringfind.ios.rf4da87;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		10A000000000000000000018 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				RINGFIND_BASE_ID = app.ringfind.ios.rf4da87;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		10A00000000000000000001C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = RingFind;
+				INFOPLIST_KEY_LSRequiresIPhoneOS = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RINGFIND_BASE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		10A00000000000000000001D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = RingFind;
+				INFOPLIST_KEY_LSRequiresIPhoneOS = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RINGFIND_BASE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		10A00000000000000000002B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "RingFindAction/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RINGFIND_BASE_ID).Action";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		10D00000000000000000002B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "RingFindDirect/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RINGFIND_BASE_ID).Direct";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) RINGFIND_DIRECT";
+			};
+			name = Debug;
+		};
+		10A00000000000000000002C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "RingFindAction/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RINGFIND_BASE_ID).Action";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		10D00000000000000000002C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "RingFindDirect/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RINGFIND_BASE_ID).Direct";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) RINGFIND_DIRECT";
+			};
+			name = Release;
+		};
+		10A000000000000000000035 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RINGFIND_BASE_ID).Tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RingFind.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/RingFind";
+			};
+			name = Debug;
+		};
+		10A000000000000000000036 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RINGFIND_BASE_ID).Tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RingFind.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/RingFind";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		10A000000000000000000019 /* Build configuration list for PBXProject "RingFind" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				10A000000000000000000017 /* Debug */,
+				10A000000000000000000018 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		10A00000000000000000001E /* Build configuration list for PBXNativeTarget "RingFind" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				10A00000000000000000001C /* Debug */,
+				10A00000000000000000001D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		10A00000000000000000002D /* Build configuration list for PBXNativeTarget "RingFindAction" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				10A00000000000000000002B /* Debug */,
+				10A00000000000000000002C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		10D00000000000000000002D /* Build configuration list for PBXNativeTarget "RingFindDirect" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				10D00000000000000000002B /* Debug */,
+				10D00000000000000000002C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		10A000000000000000000037 /* Build configuration list for PBXNativeTarget "RingFindTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				10A000000000000000000035 /* Debug */,
+				10A000000000000000000036 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 10A000000000000000000001 /* Project object */;
+}

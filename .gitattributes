@@ -1,0 +1,6 @@
+*.shortcut binary
+*.png binary
+*.swift text eol=lf
+*.pbxproj text eol=lf
+*.xcscheme text eol=lf
+*.command text eol=lf
